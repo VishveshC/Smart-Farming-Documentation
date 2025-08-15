@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Irrigation System Setup (Vishvesh)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4; /* Warm Beige */
+            color: #334155; /* Slate Gray */
+        }
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #4A5C5A; /* Dark Sage */
+        }
+        .led {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: background-color 0.3s, box-shadow 0.3s;
+            border: 2px solid #CBD5E1;
+        }
+        .led-off {
+            background-color: #E2E8F0;
+        }
+        .led-red { background-color: #EF4444; box-shadow: 0 0 15px #EF4444; }
+        .led-green { background-color: #22C55E; box-shadow: 0 0 15px #22C55E; }
+        .led-blue { background-color: #3B82F6; box-shadow: 0 0 15px #3B82F6; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-[#4A5C5A]">Smart Irrigation System</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#overview" class="nav-link font-medium">Overview</a>
+                <a href="#logic" class="nav-link font-medium">System Logic</a>
+                <a href="#simulation" class="nav-link font-medium">Live Simulation</a>
+                <a href="#code" class="nav-link font-medium">Code Breakdown</a>
+            </div>
+            <div class="md:hidden">
+                <select id="mobile-nav" class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-[#86A49F] focus:border-[#86A49F] block w-full p-2.5">
+                    <option value="#overview">Overview</option>
+                    <option value="#logic">System Logic</option>
+                    <option value="#simulation">Simulation</option>
+                    <option value="#code">Code Breakdown</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+        
+        <section id="overview" class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-[#6B8A85]">Project Overview</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg mb-10">This project is an intelligent, automated irrigation and environment monitoring system implementation; This is a project submission against 'Shubh and Taman’s Smart Farming Setup' intended for recruitments team @ Project MANAS, MIT Manipal.</p>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-4 text-[#4A5C5A]">Hardware Components</h3>
+                    <ul class="space-y-2 text-slate-600">
+                        <li><span class="font-semibold">Arduino UNO rev3:</span> Brain of the system</li>
+                        <li><span class="font-semibold">DHT22 Sensor:</span> Measures temperature & humidity</li>
+                        <li><span class="font-semibold">Photoresistor (LDR):</span> Detects day/night cycles</li>
+                        <li><span class="font-semibold">Servo Motor:</span> Controls the water valve</li>
+                        <li><span class="font-semibold">LEDs (Red, Green, Blue):</span> Visual temperature indicators</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <h3 class="text-xl font-semibold mb-4 text-[#4A5C5A]">Software & Libraries</h3>
+                     <ul class="space-y-2 text-slate-600">
+                        <li><span class="font-semibold">Wokwi IDE:</span> For programming and simulating the microcontroller</li>
+                        <li><span class="font-semibold">Servo.h Library:</span> Standard library for servo control</li>
+                        <li><span class="font-semibold">dht.h Library:</span> For interfacing with the DHT22 sensor</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="logic" class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-[#6B8A85]">System Logic Flow</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg mb-10">The system operates in a continuous loop, making decisions based on real-time sensor data with 1s intervals (Can implement an async loop if needed in future revs). The core logic involves detecting the time of day to apply the correct temperature thresholds and checking soil moisture to control irrigation.</p>
+
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                <div class="flex flex-col items-center space-y-4 text-center">
+                    <div class="bg-[#EBF1F0] p-4 rounded-lg shadow w-full md:w-1/2" title="The system reads data from the LDR, DHT22 (Temperature & Humidity).">
+                        <span class="font-semibold text-lg">1. Read Sensor Inputs</span>
+                    </div>
+                    <div class="text-2xl text-[#86A49F]">↓</div>
+                    <div class="bg-[#EBF1F0] p-4 rounded-lg shadow w-full md:w-1/2" title="The LDR value determines if it's day or night, which changes the ideal temperature range.">
+                        <span class="font-semibold text-lg">2. Is it Day or Night?</span>
+                    </div>
+                    <div class="text-2xl text-[#86A49F]">↓</div>
+                    <div class="w-full grid md:grid-cols-2 gap-4">
+                        <div class="flex flex-col items-center space-y-4">
+                            <div class="bg-[#EBF1F0] p-4 rounded-lg shadow w-full" title="Based on temperature, the appropriate LED (Red, Green, or Blue) is activated.">
+                                <span class="font-semibold text-lg">3A. Control Temperature LEDs</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center space-y-4">
+                            <div class="bg-[#EBF1F0] p-4 rounded-lg shadow w-full" title="Based on soil moisture, the servo motor opens or closes the water valve.">
+                                <span class="font-semibold text-lg">3B. Control Irrigation Valve</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-2xl text-[#86A49F]">↓</div>
+                     <div class="bg-[#EBF1F0] p-4 rounded-lg shadow w-full md:w-1/2" title="The system waits for a short period before repeating the loop to ensure stability.">
+                        <span class="font-semibold text-lg">4. Wait & Repeat</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="simulation" class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-[#6B8A85]">Live System Simulation</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg mb-10">Interact with the controls below to simulate different environmental conditions. Observe how the system's outputs, The temperature indicator LEDs and the water valve react in real-time. The chart below plots the simulated sensor data over time.</p>
+
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <div class="lg:col-span-1 space-y-6">
+                        <h3 class="text-xl font-semibold text-[#4A5C5A]">Input Controls</h3>
+                        <div>
+                            <label for="temp-slider" class="block mb-2 font-medium">Temperature: <span id="temp-value" class="font-bold">24°C</span></label>
+                            <input id="temp-slider" type="range" min="5" max="40" value="24" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <label for="moisture-slider" class="block mb-2 font-medium">Soil "Dryness": <span id="moisture-value" class="font-bold">20%</span></label>
+                            <input id="moisture-slider" type="range" min="0" max="100" value="20" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <label for="day-night-toggle" class="font-medium">Time of Day:</label>
+                            <div class="flex items-center cursor-pointer">
+                                <span class="mr-3 text-sm font-medium text-gray-900">Night</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" value="" id="day-night-toggle" class="sr-only peer" checked>
+                                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#c5d4d1] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#86A49F]"></div>
+                                </label>
+                                <span class="ml-3 text-sm font-medium text-gray-900">Day</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold text-center mb-4 text-[#4A5C5A]">System Outputs</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-center font-medium mb-2">Temperature Status</p>
+                                <div class="flex justify-center space-x-4">
+                                    <div id="led-blue" class="led led-off" title="Too Cold"></div>
+                                    <div id="led-green" class="led led-off" title="Ideal Temp"></div>
+                                    <div id="led-red" class="led led-off" title="Too Hot"></div>
+                                </div>
+                                <p id="temp-status-text" class="text-center mt-3 font-semibold text-lg"></p>
+                            </div>
+                        </div>
+                         <div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-center font-medium mb-2">Water Valve Status</p>
+                                <div class="flex justify-center items-center h-24">
+                                    <div id="servo-arm" class="w-2 h-12 bg-[#6B8A85] rounded-full origin-bottom transition-transform duration-500"></div>
+                                </div>
+                                <p id="valve-status-text" class="text-center mt-3 font-semibold text-lg"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12">
+                     <h3 class="text-xl font-semibold text-center mb-4 text-[#4A5C5A]">Sensor Data Log</h3>
+                     <div class="chart-container">
+                        <canvas id="sensorChart"></canvas>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="code">
+            <h2 class="text-3xl font-bold mb-6 text-center text-[#6B8A85]">Code Breakdown</h2>
+            <p class="max-w-3xl mx-auto text-center text-lg mb-10">The Arduino code is structured into a `setup()` function that runs once, and a `loop()` function that runs continuously. Key logic is organized into helper functions for clarity and reusability.</p>
+            <div class="space-y-8">
+                <div class="bg-white p-6 rounded-xl shadow-md grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-lg mb-2 text-[#4A5C5A]">`setup()` Function</h3>
+                        <p class="text-slate-600 mb-4">This function initializes the system. It sets up serial communication for debugging, configures the LED pins as outputs, and attaches the servo motor, ensuring the valve is closed on startup.</p>
+                    </div>
+                    <pre class="bg-slate-800 text-white p-4 rounded-lg text-sm overflow-x-auto"><code>void setup() {
+  Serial.begin(9600);
+  pinMode(RED_LED_PIN, OUTPUT);
+  pinMode(GREEN_LED_PIN, OUTPUT);
+  pinMode(BLUE_LED_PIN, OUTPUT);
+  waterValveServo.attach(SERVO_PIN);
+  waterValveServo.write(VALVE_CLOSED);
+}</code></pre>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-lg mb-2 text-[#4A5C5A]">`loop()` Function</h3>
+                        <p class="text-slate-600 mb-4">The main function that runs repeatedly. It reads sensor values, determines the time of day, calls helper functions to control the LEDs and irrigation, prints the status, and then pauses for a second.</p>
+                    </div>
+                    <pre class="bg-slate-800 text-white p-4 rounded-lg text-sm overflow-x-auto"><code>void loop() {
+  int ldrValue = digitalRead(LDR_PIN);
+  int chk = DHT.read22(DHT22_PIN);
+  
+  bool isDay = (ldrValue == HIGH);
+
+  controlIrrigation((int)DHT.humidity);
+  controlTemperatureLeds(DHT.temperature, isDay);
+
+  printStatus(...);
+  delay(1000);
+}</code></pre>
+                </div>
+                 <div class="bg-white p-6 rounded-xl shadow-md grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-lg mb-2 text-[#4A5C5A]">`controlIrrigation()` Function</h3>
+                        <p class="text-slate-600 mb-4">This function contains the core watering logic. It uses a hysteresis mechanism (separate DRY and WET thresholds) to prevent the servo from rapidly switching on and off around a single moisture point.</p>
+                    </div>
+                    <pre class="bg-slate-800 text-white p-4 rounded-lg text-sm overflow-x-auto"><code>void controlIrrigation(int moistureValue) {
+  int dryness = 100 - moistureValue;
+  if (dryness >= SOIL_DRY) {
+    waterValveServo.write(VALVE_OPEN);
+  } else if (dryness <= SOIL_WET) {
+    waterValveServo.write(VALVE_CLOSED);
+  }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white mt-16 border-t">
+        <div class="container mx-auto px-6 py-4 text-center text-slate-500">
+            <p>Project submission by Vishvesh Chaudhari</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tempSlider = document.getElementById('temp-slider');
+            const moistureSlider = document.getElementById('moisture-slider');
+            const dayNightToggle = document.getElementById('day-night-toggle');
+
+            const tempValue = document.getElementById('temp-value');
+            const moistureValue = document.getElementById('moisture-value');
+            
+            const ledRed = document.getElementById('led-red');
+            const ledGreen = document.getElementById('led-green');
+            const ledBlue = document.getElementById('led-blue');
+            const tempStatusText = document.getElementById('temp-status-text');
+
+            const servoArm = document.getElementById('servo-arm');
+            const valveStatusText = document.getElementById('valve-status-text');
+
+            const mobileNav = document.getElementById('mobile-nav');
+
+            const SOIL_DRY = 35;
+            const SOIL_WET = 45;
+
+            const DAY_TEMP_IDEAL_MIN = 21.0;
+            const DAY_TEMP_IDEAL_MAX = 27.0;
+            const NIGHT_TEMP_IDEAL_MIN = 15.0;
+            const NIGHT_TEMP_IDEAL_MAX = 20.0;
+
+            const VALVE_OPEN_ANGLE = 90;
+            const VALVE_CLOSED_ANGLE = 0;
+            
+            let chart;
+            let chartData = {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'Temperature (°C)',
+                        data: [],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Soil Dryness (%)',
+                        data: [],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        yAxisID: 'y1'
+                    }
+                ]
+            };
+
+            function initChart() {
+                const ctx = document.getElementById('sensorChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Time' }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Temperature (°C)' },
+                                suggestedMin: 0,
+                                suggestedMax: 45
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'Soil Dryness (%)' },
+                                grid: { drawOnChartArea: false },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            function addDataToChart(temp, moisture) {
+                const now = new Date();
+                const label = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+                chartData.labels.push(label);
+                chartData.datasets[0].data.push(temp);
+                chartData.datasets[1].data.push(moisture);
+
+                if (chartData.labels.length > 20) {
+                    chartData.labels.shift();
+                    chartData.datasets.forEach(dataset => dataset.data.shift());
+                }
+                chart.update();
+            }
+
+            function updateSystem() {
+                const temp = parseFloat(tempSlider.value);
+                const dryness = parseInt(moistureSlider.value);
+                const isDay = dayNightToggle.checked;
+
+                tempValue.textContent = `${temp}°C`;
+                moistureValue.textContent = `${dryness}%`;
+
+                let idealMin, idealMax;
+                if (isDay) {
+                    idealMin = DAY_TEMP_IDEAL_MIN;
+                    idealMax = DAY_TEMP_IDEAL_MAX;
+                } else {
+                    idealMin = NIGHT_TEMP_IDEAL_MIN;
+                    idealMax = NIGHT_TEMP_IDEAL_MAX;
+                }
+                
+                ledRed.classList.remove('led-red');
+                ledGreen.classList.remove('led-green');
+                ledBlue.classList.remove('led-blue');
+                ledRed.classList.add('led-off');
+                ledGreen.classList.add('led-off');
+                ledBlue.classList.add('led-off');
+
+                if (temp < idealMin) {
+                    ledBlue.classList.remove('led-off');
+                    ledBlue.classList.add('led-blue');
+                    tempStatusText.textContent = 'Too Cold';
+                } else if (temp > idealMax) {
+                    ledRed.classList.remove('led-off');
+                    ledRed.classList.add('led-red');
+                    tempStatusText.textContent = 'Too Hot';
+                } else {
+                    ledGreen.classList.remove('led-off');
+                    ledGreen.classList.add('led-green');
+                    tempStatusText.textContent = 'Ideal';
+                }
+
+                if (dryness >= SOIL_DRY) {
+                    servoArm.style.transform = `rotate(${VALVE_OPEN_ANGLE}deg)`;
+                    valveStatusText.textContent = 'Valve Open';
+                } else if (dryness <= SOIL_WET) {
+                    servoArm.style.transform = `rotate(${VALVE_CLOSED_ANGLE}deg)`;
+                    valveStatusText.textContent = 'Valve Closed';
+                }
+            }
+
+            tempSlider.addEventListener('input', updateSystem);
+            moistureSlider.addEventListener('input', updateSystem);
+            dayNightToggle.addEventListener('change', updateSystem);
+            
+            mobileNav.addEventListener('change', (e) => {
+                window.location.hash = e.target.value;
+            });
+
+            initChart();
+            updateSystem();
+            setInterval(() => {
+                addDataToChart(parseFloat(tempSlider.value), parseInt(moistureSlider.value));
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
